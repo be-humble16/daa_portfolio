@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DAA Portfolio · Part B</title>
+<link rel="stylesheet" href="style.css"><script defer src="photos.js"></script><script defer src="app.js"></script></head>
+<body>
+<header>
+<nav><a class="brand" href="index.html"><i>◈</i> DAA<span> / Portfolio</span></a><a href="index.html">Home</a>
+<div class="menu"><a href="part-a.html">Part A</a><button aria-label="Part A chapters" aria-expanded="false">⌄</button>
+<div class="dropdown"><a href="part-a.html#unit0">Master Theorem</a><a href="part-a.html#unit1">Classic Algorithm Design Paradigm</a><a href="part-a.html#unit2">Advanced Structured Data Management</a><a href="part-a.html#unit3">Dynamic Programming &amp; Space-Time Tradeoffs</a><a href="part-a.html#unit4">Limitations of Algorithm Power, Backtracking &amp; Intractability</a></div></div>
+<div class="menu"><a href="part-b.html">Part B</a><button aria-label="Part B chapters" aria-expanded="false">⌄</button>
+<div class="dropdown"><a href="part-b.html#unit5">Classic Algorithm Design Paradigms</a><a href="part-b.html#unit6">Advanced Structured Data Management</a><a href="part-b.html#unit7">String Processing &amp; Space-Time Trade-offs</a><a href="part-b.html#unit8">Backtracking, Branch-and-Bound &amp; Intractability</a></div></div><button id="search" aria-label="Search portfolio"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg></button></nav></header>
+
+<dialog>
+<form method="dialog"><input type="search" placeholder="Search chapters and algorithms" aria-label="Search"><button>Close</button></form>
+<div id="results"></div></dialog>
+
+<main><small>Course portfolio　 /　 Part B</small>
+<h1>Practical studies</h1>
+<div class="layout">
+<aside><small>Contents</small><a href="part-b.html#unit5">Classic Algorithm Design Paradigms</a><a href="part-b.html#unit6">Advanced Structured Data Management</a><a href="part-b.html#unit7">String Processing &amp; Space-Time Trade-offs</a><a href="part-b.html#unit8">Backtracking, Branch-and-Bound &amp; Intractability</a></aside>
+<div>
+<section id="unit5"><small>Part B　 /　 Chapter 01</small>
+<h2>Classic Algorithm Design Paradigms</h2>
+<article id="B0">
+<h2>Strassen’s matrix multiplication</h2>
+<h3>Introduction</h3>
+
+<p>A conventional square matrix product computes each entry as a row–column dot product. Strassen saves one recursive multiplication per split.</p>
+
+<h3>Problem definition</h3>
+
+<p>Multiply two compatible n × n matrices using both methods and check that all entries agree.</p>
+
+<h3>Code</h3>
+<div class="photos" data-slot="B0-code"></div>
+<h3>Dry run</h3>
+
+<p>The seven products are 20, 14, −2, −4, 6, 4, −6. Recombine to obtain 20−4−6−6 = 4, −2+6 = 4, 14−4 = 10 and 20−14−2+4 = 8.</p>
+
+<h3>Test cases</h3>
+<ul>
+<li>A × I → A</li>
+<li>A × 0 → 0</li>
+<li>[−3] × [2] → [−6]</li></ul>
+<h3>Sample input &amp; output</h3><pre><code>Input
+[[1,2],[3,4]] × [[2,0],[1,2]]
+
+Output
+[[4,4],[10,8]]</code></pre>
+
+<h3>Time complexity</h3>
+
+<p>Seven half-size products and quadratic block additions give T(n) = 7T(n/2) + Θ(n²), hence Θ(n^log₂7) ≈ Θ(n^2.807). Sequential recursion with reusable buffers needs O(n²) extra space.</p>
+
+<h3>Performance analysis</h3>
+
+<p>Scalar multiplications · conventional / Strassen to size 1</p>
+
+<table>
+<tr><th>Size</th><td>2</td><td>4</td><td>8</td><td>16</td></tr>
+<tr><th>First</th><td>8</td><td>64</td><td>512</td><td>4096</td></tr>
+<tr><th>Second</th><td>7</td><td>49</td><td>343</td><td>2401</td></tr></table>
+<h3>Comparison</h3>
+
+<p>Conventional multiplication takes Θ(n³) time. Strassen reduces products, but temporary blocks and additions can dominate for small inputs. Select a cutoff by timing both on the target machine.</p>
+</article>
+
+<article id="B1">
+<h2>Generating combinatorial objects</h2>
+<h3>Introduction</h3>
+
+<p>A permutation orders every item, a combination selects k items without order, and a subset may have any size. Assume distinct items.</p>
+
+<h3>Problem definition</h3>
+
+<p>List permutations, size-k combinations and subsets of n distinct values. Include the empty subset.</p>
+
+<h3>Code</h3>
+<div class="photos" data-slot="B1-code"></div>
+<h3>Dry run</h3>
+
+<p>For [1,2,3], fixing 1 gives 123 and 132. Returning to the root allows 2 or 3 first. With k = 2, selecting 1 permits 2 or 3 next. Selecting 2 first permits only 3.</p>
+
+<h3>Test cases</h3>
+<ul>
+<li>n = 0, k = 0 → one empty result per family</li>
+<li>k &gt; n → no combinations</li>
+<li>n = 3, k = 2 → counts 6, 3, 8</li></ul>
+<h3>Sample input &amp; output</h3><pre><code>Input
+[1,2], k = 1
+
+Output
+Permutations 12, 21
+Combinations 1, 2
+Subsets ∅, 1, 2, 12</code></pre>
+
+<h3>Time complexity</h3>
+
+<p>Writing all outputs costs Θ(n·n!) for permutations, Θ((k+1)·C(n,k)) for k-combinations and Θ(n·2ⁿ) for subsets when n ≥ 1. Recursion depth is O(n).</p>
+
+<h3>Performance analysis</h3>
+
+<p>Objects emitted · permutations / subsets</p>
+
+<table>
+<tr><th>Size</th><td>2</td><td>4</td><td>6</td><td>8</td></tr>
+<tr><th>First</th><td>2</td><td>24</td><td>720</td><td>40320</td></tr>
+<tr><th>Second</th><td>4</td><td>16</td><td>64</td><td>256</td></tr></table>
+<h3>Comparison</h3>
+
+<p>For k = 2 there are only n(n−1)/2 pairs. Generate them directly when pairs are all that is needed. Streaming results avoids storing the full collection.</p>
+</article>
+
+<article id="B2">
+<h2>Topological sorting</h2>
+<h3>Introduction</h3>
+
+<p>A topological order places the source of every directed edge before its destination. Such an order exists exactly when the graph is acyclic.</p>
+
+<h3>Problem definition</h3>
+
+<p>Use DFS to return a valid ordering of all vertices or report a directed cycle. Visit roots and neighbors alphabetically.</p>
+
+<h3>Code</h3>
+<div class="photos" data-slot="B2-code"></div>
+<h3>Dry run</h3>
+
+<p>For A → B, A → C, B → D, C → D, follow A,B,D. Finish D then B. C sees D already finished. Append C then A and reverse D,B,C,A.</p>
+
+<h3>Test cases</h3>
+<ul>
+<li>A → A → cycle</li>
+<li>isolated A → A</li>
+<li>A → B and B → A → cycle</li></ul>
+<h3>Sample input &amp; output</h3><pre><code>Input
+A→B, A→C, B→D, C→D
+
+Output
+A C B D</code></pre>
+
+<h3>Time complexity</h3>
+
+<p>With adjacency lists, each vertex finishes once and each edge is scanned once. Time is Θ(V + E) for a DAG and extra space is O(V).</p>
+
+<h3>Performance analysis</h3>
+
+<p>V + E · chain / complete DAG</p>
+
+<table>
+<tr><th>Size</th><td>4</td><td>8</td><td>16</td><td>32</td></tr>
+<tr><th>First</th><td>7</td><td>15</td><td>31</td><td>63</td></tr>
+<tr><th>Second</th><td>10</td><td>36</td><td>136</td><td>528</td></tr></table>
+<h3>Comparison</h3>
+
+<p>DFS and Kahn’s method both run in linear time in the graph size. Kahn’s queue exposes independent ready tasks. In a dense DAG the number of edges alone is quadratic in V.</p>
+</article>
+
+<h3>Brief conclusion</h3>
+
+<p>Count the work that drives each problem. Matrix products depend on block size, enumeration depends on output count, and traversal depends on both vertices and edges.</p>
+</section>
+<section id="unit6"><small>Part B　 /　 Chapter 02</small>
+<h2>Advanced Structured Data Management</h2>
+<article id="B3">
+<h2>Skip lists</h2>
+<h3>Introduction</h3>
+
+<p>A skip list maintains a sorted bottom list and shorter express levels. Search can pass many keys with one forward step.</p>
+
+<h3>Problem definition</h3>
+
+<p>Maintain a set of unique integers. Compare membership, insertion and deletion with a height-balanced search tree.</p>
+
+<h3>Code</h3>
+<div class="photos" data-slot="B3-code"></div>
+<h3>Dry run</h3>
+
+<p>Insert 10 and 30 with an upper level, then 20 at the base. Search for 20 stops at 10 above, drops down and finds 20. Deleting it restores the link from 10 to 30.</p>
+
+<h3>Test cases</h3>
+<ul>
+<li>Search empty → absent</li>
+<li>insert 10 twice → one 10</li>
+<li>delete missing key → unchanged</li></ul>
+<h3>Sample input &amp; output</h3><pre><code>Input
++10 +30 +20 ?20 −20 ?20
+
+Output
+Found, absent
+Final order 10 30</code></pre>
+
+<h3>Time complexity</h3>
+
+<p>With independent promotions and a suitable logarithmic height cap, search, insertion and deletion take expected O(log n) time and worst-case O(n). Expected storage is O(n) because 1 + ½ + ¼ + … = 2 pointers per node on average without truncation.</p>
+
+<h3>Performance analysis</h3>
+
+<p>Growth models · log₂ n / n</p>
+
+<table>
+<tr><th>Size</th><td>16</td><td>64</td><td>256</td><td>1024</td></tr>
+<tr><th>First</th><td>4</td><td>6</td><td>8</td><td>10</td></tr>
+<tr><th>Second</th><td>16</td><td>64</td><td>256</td><td>1024</td></tr></table>
+<h3>Comparison</h3>
+
+<p>A balanced tree guarantees O(log n) operations. A skip list achieves logarithmic expected cost with simpler local updates, but poor promotion patterns can leave a long base-level scan.</p>
+</article>
+
+<h3>Brief conclusion</h3>
+
+<p>Choose probabilistic balancing for simple ordered updates when expected bounds suffice. Use a balanced tree when predictable latency is essential.</p>
+</section>
+<section id="unit7"><small>Part B　 /　 Chapter 03</small>
+<h2>String Processing &amp; Space-Time Trade-offs</h2>
+<article id="B4">
+<h2>Boyer–Moore pattern matching</h2>
+<h3>Introduction</h3>
+
+<p>Boyer–Moore aligns a pattern against a text and compares characters from right to left. A mismatch can rule out several alignments at once.</p>
+
+<h3>Problem definition</h3>
+
+<p>Report every zero-based occurrence, including overlaps. Compare character checks against left-to-right brute force.</p>
+
+<h3>Code</h3>
+<div class="photos" data-slot="B4-code"></div>
+<h3>Dry run</h3>
+
+<p>In ABAAABCD, ABC first compares C with A at index 2. Shift by 2. The next window AAA also ends with A, so shift by 2 again. At index 4 all three characters match.</p>
+
+<h3>Test cases</h3>
+<ul>
+<li>AAAA / AA → 0,1,2</li>
+<li>AB / ABC → none</li>
+<li>abc / A → none</li></ul>
+<h3>Sample input &amp; output</h3><pre><code>Input
+ABAAABCD / ABC
+
+Output
+[4]</code></pre>
+
+<h3>Time complexity</h3>
+
+<p>For pattern length m &gt; 0 and alphabet size σ, standard linear preprocessing takes O(m + σ) time and space with a dense table. The search can use Θ(n/m) comparisons on favorable inputs and O(nm) in the worst case for all matches without the Galil optimization.</p>
+
+<h3>Performance analysis</h3>
+
+<p>Character checks on all Z with pattern ABCD · brute force / Boyer–Moore</p>
+
+<table>
+<tr><th>Size</th><td>8</td><td>16</td><td>32</td><td>64</td></tr>
+<tr><th>First</th><td>5</td><td>13</td><td>29</td><td>61</td></tr>
+<tr><th>Second</th><td>2</td><td>4</td><td>8</td><td>16</td></tr></table>
+<h3>Comparison</h3>
+
+<p>Brute force checks every starting position. Boyer–Moore skips four positions here. For text Aⁿ and pattern A⁸, both basic all-match implementations make 8(n−7) checks for n ≥ 8. Preprocessing pays off most when shifts are large or patterns are reused.</p>
+</article>
+
+<h3>Brief conclusion</h3>
+
+<p>Check overlaps and repeated characters before drawing conclusions from favorable search examples.</p>
+</section>
+<section id="unit8"><small>Part B　 /　 Chapter 04</small>
+<h2>Backtracking, Branch-and-Bound &amp; Intractability</h2>
+<article id="B5">
+<h2>Traveling salesperson problem</h2>
+<h3>Introduction</h3>
+
+<p>Find a minimum-cost round trip visiting every city once before returning to the start. The optimization problem is NP-hard. Its integer-weight decision form asks whether a tour costs at most a given budget and is NP-complete.</p>
+
+<h3>Problem definition</h3>
+
+<p>Find an optimal tour starting at A using branch-and-bound. Verify its cost by enumerating all orders of the other cities. Assume a symmetric matrix with zero diagonal.</p>
+
+<h3>Code</h3>
+<div class="photos" data-slot="B5-code"></div>
+<h3>Dry run</h3>
+
+<p>Using the matrix below, A–B–C–D–A costs 95. A–B–D–C–A improves the best cost to 80. For prefix A–D, the bound is 20 + 35 + 25 + 10 = 90. Neither completion can improve 80.</p>
+
+<h3>Test cases</h3>
+<ul>
+<li>One city → 0</li>
+<li>two cities distance 7 → 14</li>
+<li>four cities with all off-diagonal costs 1 → 4</li></ul>
+<h3>Sample input &amp; output</h3><pre><code>Input
+   A  B  C  D
+A  0 10 15 20
+B 10  0 35 25
+C 15 35  0 30
+D 20 25 30  0
+
+Output
+A → B → D → C → A
+10 + 25 + 30 + 15 = 80</code></pre>
+
+<h3>Time complexity</h3>
+
+<p>There are (n−1)! candidate orders for a fixed start. Pruning can remove whole branches. A conservative upper bound is O(n²·(n−1)!) with a quadratic MST computation per state. Depth-first search uses O(n²) space including the matrix and copied paths.</p>
+
+<h3>Performance analysis</h3>
+
+<p>Candidate tours · fixed start / also excluding reverse duplicates</p>
+
+<table>
+<tr><th>Size</th><td>4</td><td>5</td><td>6</td><td>7</td></tr>
+<tr><th>First</th><td>6</td><td>24</td><td>120</td><td>720</td></tr>
+<tr><th>Second</th><td>3</td><td>12</td><td>60</td><td>360</td></tr></table>
+<h3>Comparison</h3>
+
+<p>Full enumeration with a fresh sum per tour costs Θ(n·(n−1)!). Symmetry halves candidate counts. Branch-and-bound can discard many more orders depending on distances and the first tour found. Both approaches can still require factorial search.</p>
+</article>
+
+<h3>Brief conclusion</h3>
+
+<p>A valid lower bound preserves optimality. A good early tour makes that bound more effective.</p>
+</section></div></div></main>
+<footer>DAA &nbsp; / &nbsp; Course portfolio <a href="#">Back to top ↑</a></footer></body></html>

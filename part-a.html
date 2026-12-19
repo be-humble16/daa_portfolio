@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DAA Portfolio · Part A</title>
+<link rel="stylesheet" href="style.css"><script defer src="photos.js"></script><script defer src="app.js"></script></head>
+<body>
+<header>
+<nav><a class="brand" href="index.html"><i>◈</i> DAA<span> / Portfolio</span></a><a href="index.html">Home</a>
+<div class="menu"><a href="part-a.html">Part A</a><button aria-label="Part A chapters" aria-expanded="false">⌄</button>
+<div class="dropdown"><a href="part-a.html#unit0">Master Theorem</a><a href="part-a.html#unit1">Classic Algorithm Design Paradigm</a><a href="part-a.html#unit2">Advanced Structured Data Management</a><a href="part-a.html#unit3">Dynamic Programming &amp; Space-Time Tradeoffs</a><a href="part-a.html#unit4">Limitations of Algorithm Power, Backtracking &amp; Intractability</a></div></div>
+<div class="menu"><a href="part-b.html">Part B</a><button aria-label="Part B chapters" aria-expanded="false">⌄</button>
+<div class="dropdown"><a href="part-b.html#unit5">Classic Algorithm Design Paradigms</a><a href="part-b.html#unit6">Advanced Structured Data Management</a><a href="part-b.html#unit7">String Processing &amp; Space-Time Trade-offs</a><a href="part-b.html#unit8">Backtracking, Branch-and-Bound &amp; Intractability</a></div></div><button id="search" aria-label="Search portfolio"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg></button></nav></header>
+
+<dialog>
+<form method="dialog"><input type="search" placeholder="Search chapters and algorithms" aria-label="Search"><button>Close</button></form>
+<div id="results"></div></dialog>
+
+<main><small>Course portfolio　 /　 Part A</small>
+<h1>Algorithm theory</h1>
+<div class="layout">
+<aside><small>Contents</small><a href="part-a.html#unit0">Master Theorem</a><a href="part-a.html#unit1">Classic Algorithm Design Paradigm</a><a href="part-a.html#unit2">Advanced Structured Data Management</a><a href="part-a.html#unit3">Dynamic Programming &amp; Space-Time Tradeoffs</a><a href="part-a.html#unit4">Limitations of Algorithm Power, Backtracking &amp; Intractability</a></aside>
+<div>
+<section id="unit0"><small>Part A　 /　 Chapter 01</small>
+<h2>Master Theorem</h2>
+<article>
+<h3>General form</h3>
+
+<p>T(n) = aT(n/b) + f(n), with constant a ≥ 1, b &gt; 1 and T(1) = Θ(1). Each call makes a equal-sized recursive calls and spends f(n) on other work. Compare f(n) with nᵖ, where p = log_b a represents the growth of the leaf count.</p>
+
+<h3>Three cases</h3>
+
+<p>For asymptotically nonnegative work, the following cases cover many common recurrences. The polynomial gaps in cases 1 and 3 matter.</p>
+<ol>
+
+<li><b>Leaves dominate.</b> If f(n) = O(nᵖ⁻ᵋ) for some ε > 0, then T(n) = Θ(nᵖ).</li>
+
+<li><b>Levels balance.</b> If f(n) = Θ(nᵖ logᵏ n) for k ≥ 0, then T(n) = Θ(nᵖ logᵏ⁺¹ n).</li>
+
+<li><b>Root dominates.</b> If f(n) = Ω(nᵖ⁺ᵋ) for some ε > 0 and a f(n/b) ≤ c f(n) for a constant 0 &lt; c &lt; 1 and all sufficiently large n, then T(n) = Θ(f(n)).</li></ol>
+<h3>Example</h3>
+
+<p>Merge sort splits into two halves and merges in linear time. For eight elements the three merge levels each process eight elements.</p>
+
+<div class="photos" data-slot="master-example"></div>
+<h3>Time complexity</h3>
+
+<p>T(n) = 2T(n/2) + Θ(n). Here p = 1 and k = 0, so case 2 gives Θ(n log n). By contrast, 4T(n/2) + n is Θ(n²) by case 1, and 2T(n/2) + n² is Θ(n²) by case 3 since the regularity ratio is ½.</p>
+
+<div class="photos" data-slot="master-time"></div>
+<h3>Applications</h3>
+
+<p>Use the theorem for binary search, merge sort and Strassen’s algorithm. Unequal splits or a recurrence such as T(n−1) + n require another approach, such as expansion or substitution.</p>
+</article></section>
+<section id="unit1"><small>Part A　 /　 Chapter 02</small>
+<h2>Classic Algorithm Design Paradigm</h2>
+<article id="A0">
+<h2>Strassen’s matrix multiplication</h2>
+<h3>Introduction</h3>
+
+<p>A conventional square matrix product computes each entry as a row–column dot product. Strassen saves one recursive multiplication per split.</p>
+
+<h3>Description</h3>
+
+<p>Split each input into four quadrants. Name the blocks of A by rows a,b,c,d and those of B e,f,g,h. Multiplying sums and differences creates cross terms that cancel when the seven products are recombined. Pad to a power of two with zeros and crop the result.</p>
+
+<h3>Applications</h3>
+
+<p>Dense matrix products in scientific computing and large linear transformations. Small blocks usually use ordinary multiplication.</p>
+
+<h3>Example</h3>
+
+<p>For A = [[1,2],[3,4]] and B = [[2,0],[1,2]], the upper left entry is 1×2 + 2×1 = 4.</p>
+
+<div class="photos" data-slot="A0-example"></div>
+<h3>Algorithm · Pseudocode</h3><pre><code>multiply(A,B):
+  if size(A) = 1: return A[0,0] × B[0,0]
+  split A and B into blocks as above
+  P1 = multiply(a+d, e+h)
+  P2 = multiply(c+d, e)
+  P3 = multiply(a, f-h)
+  P4 = multiply(d, g-e)
+  P5 = multiply(a+b, h)
+  P6 = multiply(c-a, e+f)
+  P7 = multiply(b-d, g+h)
+  return [[P1+P4-P5+P7, P3+P5],
+          [P2+P4, P1-P2+P3+P6]]</code></pre>
+
+<h3>Time complexity analysis</h3>
+
+<p>Seven half-size products and quadratic block additions give T(n) = 7T(n/2) + Θ(n²), hence Θ(n^log₂7) ≈ Θ(n^2.807). Sequential recursion with reusable buffers needs O(n²) extra space.</p>
+
+<div class="photos" data-slot="A0-time"></div></article>
+
+<article id="A1">
+<h2>Generating combinatorial objects</h2>
+<h3>Introduction</h3>
+
+<p>A permutation orders every item, a combination selects k items without order, and a subset may have any size. Assume distinct items.</p>
+
+<h3>Description</h3>
+
+<p>Build a partial answer by adding one item at a time. Undo each choice when returning. Increasing indices prevent duplicate combinations. Emitting every increasing prefix generates the power set. Johnson–Trotter instead generates permutations by adjacent swaps.</p>
+
+<h3>Applications</h3>
+
+<p>Exhaustive scheduling, selecting test groups and exploring feature subsets.</p>
+
+<h3>Example</h3>
+
+<p>For [A,B], the two permutations are AB and BA. The subsets are ∅, A, B and AB.</p>
+
+<div class="photos" data-slot="A1-example"></div>
+<h3>Algorithm · Pseudocode</h3><pre><code>permute(prefix, remaining):
+  if remaining is empty: emit prefix; return
+  for x in remaining:
+    permute(prefix + [x], remaining without x)
+
+choose(start, prefix, k):
+  if length(prefix) = k: emit prefix; return
+  for i = start to n - (k - length(prefix)):
+    choose(i+1, prefix + [A[i]], k)
+
+# zero-based indices
+choose(0, [], k)                 # combinations
+for k = 0 to n: choose(0, [], k) # subsets</code></pre>
+
+<h3>Time complexity analysis</h3>
+
+<p>Writing all outputs costs Θ(n·n!) for permutations, Θ((k+1)·C(n,k)) for k-combinations and Θ(n·2ⁿ) for subsets when n ≥ 1. Recursion depth is O(n).</p>
+
+<div class="photos" data-slot="A1-time"></div></article>
+
+<article id="A2">
+<h2>Topological sorting</h2>
+<h3>Introduction</h3>
+
+<p>A topological order places the source of every directed edge before its destination. Such an order exists exactly when the graph is acyclic.</p>
+
+<h3>Description</h3>
+
+<p>DFS finishes a vertex after exploring its descendants. Reverse the finishing list to put prerequisites first. An edge to an active ancestor proves a cycle. Kahn’s alternative repeatedly removes vertices of in-degree zero.</p>
+
+<h3>Applications</h3>
+
+<p>Course prerequisites, build dependencies and task scheduling.</p>
+
+<h3>Example</h3>
+
+<p>With A → C and B → C, either A or B may come first. C must come last.</p>
+
+<div class="photos" data-slot="A2-example"></div>
+<h3>Algorithm · Pseudocode</h3><pre><code>visit(u):
+  mark u active
+  for v in adjacency[u]:
+    if v is active: abort with cycle
+    if v is unseen: visit(v)
+  mark u finished
+  append u to order
+
+order = []
+for u in vertices:
+  if u is unseen: visit(u)
+return reverse(order)</code></pre>
+
+<h3>Time complexity analysis</h3>
+
+<p>With adjacency lists, each vertex finishes once and each edge is scanned once. Time is Θ(V + E) for a DAG and extra space is O(V).</p>
+
+<div class="photos" data-slot="A2-time"></div></article>
+</section>
+<section id="unit2"><small>Part A　 /　 Chapter 03</small>
+<h2>Advanced Structured Data Management</h2>
+<article id="A3">
+<h2>Skip lists</h2>
+<h3>Introduction</h3>
+
+<p>A skip list maintains a sorted bottom list and shorter express levels. Search can pass many keys with one forward step.</p>
+
+<h3>Description</h3>
+
+<p>Promote each new node independently with probability ½ per level. Search moves right while the next key is smaller than the target, then drops one level. Record each predecessor so insertion and deletion can reconnect the affected links. Treat missing successors as +∞.</p>
+
+<h3>Example</h3>
+
+<p>In the base list 5 → 10 → 15 → 20, an upper link from 5 to 15 skips 10 during a search for 20.</p>
+
+<div class="photos" data-slot="A3-example"></div>
+<h3>Algorithm · Pseudocode</h3><pre><code>locate(k):
+  u = head
+  for i = top down to 0:
+    while u.next[i].key &lt; k: u = u.next[i]
+    prev[i] = u
+  return prev, u.next[0]
+
+insert(k):
+  prev, v = locate(k)
+  if v.key = k: return
+  h = randomHeight()
+  extend head and prev with head predecessors up to h
+  x = new node(k,h)
+  for i = 0 to h:
+    x.next[i] = prev[i].next[i]
+    prev[i].next[i] = x
+
+delete(k):
+  prev, v = locate(k)
+  if v.key ≠ k: return
+  for i = 0 to height(v):
+    prev[i].next[i] = v.next[i]
+  remove empty upper levels</code></pre>
+
+<h3>Time complexity analysis</h3>
+
+<p>With independent promotions and a suitable logarithmic height cap, search, insertion and deletion take expected O(log n) time and worst-case O(n). Expected storage is O(n) because 1 + ½ + ¼ + … = 2 pointers per node on average without truncation.</p>
+
+<div class="photos" data-slot="A3-time"></div>
+<h3>Applications</h3>
+
+<p>Ordered in-memory indexes, range queries and sorted sets. Redis uses skip lists for larger sorted sets.</p>
+</article>
+</section>
+<section id="unit3"><small>Part A　 /　 Chapter 04</small>
+<h2>Dynamic Programming &amp; Space-Time Tradeoffs</h2>
+<article id="A4">
+<h2>Boyer–Moore pattern matching</h2>
+<h3>Introduction</h3>
+
+<p>Boyer–Moore aligns a pattern against a text and compares characters from right to left. A mismatch can rule out several alignments at once.</p>
+
+<h3>Description</h3>
+
+<p>The bad-character rule aligns the mismatched text character with its last pattern occurrence, subject to a minimum shift of one. The good-suffix rule reuses a matched suffix or its longest usable prefix overlap. Take the larger safe shift.</p>
+
+<h3>Example</h3>
+
+<p>For text ZZZCAT and pattern CAT, Z is absent from the pattern. A mismatch at the right end skips three positions and lands on CAT.</p>
+
+<div class="photos" data-slot="A4-example"></div>
+<h3>Algorithm · Pseudocode</h3><pre><code>findAll(T,P):
+  n,m = length(T),length(P)
+  if m = 0: return all positions 0 through n
+  last = lastOccurrenceTable(P, default = -1)
+  good = strongGoodSuffixShifts(P)
+  s = 0
+  while s ≤ n-m:
+    j = m-1
+    while j ≥ 0 and P[j] = T[s+j]: j = j-1
+    if j &lt; 0:
+      emit s
+      s = s + good[0]
+    else:
+      s = s + max(1, j-last[T[s+j]], good[j+1])</code></pre>
+
+<h3>Time complexity analysis</h3>
+
+<p>For pattern length m &gt; 0 and alphabet size σ, standard linear preprocessing takes O(m + σ) time and space with a dense table. The search can use Θ(n/m) comparisons on favorable inputs and O(nm) in the worst case for all matches without the Galil optimization.</p>
+
+<div class="photos" data-slot="A4-time"></div>
+<h3>Applications</h3>
+
+<p>Finding literal phrases in documents, filtering logs and searching biological sequences.</p>
+</article>
+</section>
+<section id="unit4"><small>Part A　 /　 Chapter 05</small>
+<h2>Limitations of Algorithm Power, Backtracking &amp; Intractability</h2>
+<article id="A5">
+<h2>Traveling salesperson problem</h2>
+<h3>Introduction</h3>
+
+<p>Find a minimum-cost round trip visiting every city once before returning to the start. The optimization problem is NP-hard. Its integer-weight decision form asks whether a tour costs at most a given budget and is NP-complete.</p>
+
+<h3>Description</h3>
+
+<p>Fix the starting city to remove rotations. Explore one unvisited city at a time. For a complete symmetric graph with nonnegative costs, a lower bound adds the partial cost, a minimum spanning tree of the remaining cities and the cheapest links into and out of that set. Every completion must pay at least this much.</p>
+
+<h3>Example</h3>
+
+<p>With three cities and distances AB = 4, BC = 3, CA = 5, both orientations of the tour cost 12.</p>
+
+<div class="photos" data-slot="A5-example"></div>
+<h3>Algorithm · Pseudocode</h3><pre><code>best = ∞
+visit(path, U, cost):
+  u = last(path)
+  if U is empty:
+    total = cost + distance(u,start)
+    if total &lt; best:
+      best = total
+      tour = path + [start]
+    return
+  bound = cost + MSTcost(U) + minDistance(u,U)
+          + minDistance(start,U)
+  if bound ≥ best: return
+  for v in U:
+    visit(path + [v], U without v, cost + distance(u,v))
+
+visit([start], cities without start, 0)
+return best, tour</code></pre>
+
+<h3>Time complexity analysis</h3>
+
+<p>There are (n−1)! candidate orders for a fixed start. Pruning can remove whole branches. A conservative upper bound is O(n²·(n−1)!) with a quadratic MST computation per state. Depth-first search uses O(n²) space including the matrix and copied paths.</p>
+
+<div class="photos" data-slot="A5-time"></div>
+<h3>Applications</h3>
+
+<p>Small delivery routes, tool paths on circuit boards and warehouse picking tours.</p>
+</article>
+</section></div></div></main>
+<footer>DAA &nbsp; / &nbsp; Course portfolio <a href="#">Back to top ↑</a></footer></body></html>
